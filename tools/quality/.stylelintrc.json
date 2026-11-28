@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "no-duplicate-selectors": true,
+    "declaration-block-no-duplicate-properties": true,
+    "declaration-property-value-keyword-no-deprecated": true,
+    "property-no-deprecated": true,
+    "color-no-invalid-hex": true,
+    "font-family-no-duplicate-names": true,
+    "block-no-empty": true,
+    "selector-pseudo-class-no-unknown": true,
+    "property-no-unknown": true,
+    "unit-no-unknown": true
+  }
+}
