@@ -152,6 +152,31 @@ section+section{border-top:1px solid var(--line)}
 @media (max-width:1000px){.shift-grid,.stats{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){.shift-row{grid-template-columns:minmax(0,1fr);gap:2px}.shift-row .arrow{display:none}.shift-row.head{display:none}.shift-row .from::before{content:"Before: "}}
 
+/* Market trends */
+.mt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mt{position:relative;padding:16px 16px 14px 20px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.mt::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--mc)}
+.mt-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mt-n{font-size:.75rem;font-weight:700;color:var(--brand)}
+.mt-s{font-size:.7rem;font-weight:600;border-radius:99px;padding:2px 9px;color:var(--mc);background:color-mix(in srgb,var(--mc) 14%,transparent)}
+.mt h3{font-size:1rem}
+.mt .msg{font-weight:600;color:var(--brand);font-size:.9rem}
+.mt .fig b{display:block;font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.mt .fig span,.mt .fact{font-size:.82rem;color:var(--muted)}
+.mt .src{font-size:.72rem;color:var(--muted);opacity:.85}
+.mt .qs{margin-top:auto;border-top:1px solid var(--line);padding-top:8px;font-size:.8rem}
+.mt .qs b{display:block;font-size:.68rem;letter-spacing:.04em;color:var(--muted)}
+.mt-quotes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.mt-q{padding:14px 16px;display:grid;gap:6px;align-content:start;border-left:3px solid var(--brand)}
+.mt-q q{font-weight:600;font-size:.95rem;quotes:"\201C" "\201D"}
+.mt-q span{font-size:.8rem;color:var(--muted)}
+.mt-close{margin-top:16px;padding:18px 20px;display:grid;gap:12px;background:var(--brand-soft);border-radius:var(--radius)}
+.mt-close h3{font-size:1.2rem}
+.mt-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mt-acts div{display:grid;gap:2px}.mt-acts b{color:var(--brand)}.mt-acts span{font-size:.85rem;color:var(--muted)}
+@media (max-width:1100px){.mt-grid,.mt-quotes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.mt-grid,.mt-quotes,.mt-acts{grid-template-columns:1fr}}
+
 /* Concepts */
 .concepts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .concept{padding:18px;display:grid;gap:8px;align-content:start}
@@ -460,6 +485,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
     <div class="appname" id="appname"></div>
     <nav class="nav" aria-label="Sections">
       <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+      <a href="#trends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Trends</a>
       <a href="#concepts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="12" cy="20" r="2"/><path d="M6.5 6.5l3.5 3.5M17.5 6.5L14 10M12 15v3"/></svg>Concepts</a>
       <a href="#ecosystem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>Ecosystem</a>
       <a href="#e2e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="6" height="6" rx="1.5"/><rect x="16" y="3" width="6" height="6" rx="1.5"/><rect x="16" y="15" width="6" height="6" rx="1.5"/><path d="M8 12h3c2 0 2-6 5-6M11 12c2 0 2 6 5 6"/></svg>STLC E2E</a>
@@ -495,6 +521,16 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
           <div class="panel trust" id="sh-trust"></div>
         </div>
         <div class="stats" id="sh-stats"></div>
+      </div>
+    </section>
+
+    <section id="trends">
+      <div class="wrap">
+        <div class="sec-head"><span class="eyebrow" id="mt-eyebrow"></span><h2 id="mt-title"></h2><p id="mt-intro"></p></div>
+        <div class="mt-grid" id="mt-grid"></div>
+        <div class="mt-quotes" id="mt-quotes"></div>
+        <p class="small muted" id="mt-qsrc" style="margin-top:8px"></p>
+        <div class="mt-close" id="mt-close"></div>
       </div>
     </section>
 
@@ -691,11 +727,23 @@ $("#vids").innerHTML = D.videos.map(v => { const ag = D.agencies.find(a => a.vid
   <div class="meta"><h3>${esc(v.title)}</h3><div class="row"><span class="small muted">${v.file ? esc([v.lang, v.duration, v.version].filter(Boolean).join(' · ')) : 'Pending'}</span>
   <span style="display:flex;gap:6px">${ag?`<a class="btn sm" href="#agency/${ag.id}">Agency</a>`:''}${v.file?`<a class="btn sm primary" href="${esc(v.file)}" download>Download</a>`:''}</span></div></div></article>`; }).join("");
 
+/* ---------- Market trends ---------- */
+(function(){ const M = D.marketTrends, sec = $("#trends"); if(!M){ if(sec) sec.remove(); return; }
+  const SC = {Strong:"var(--ok)", Medium:"var(--warn)", Emerging:"var(--build)"};
+  $("#mt-eyebrow").textContent = M.eyebrow; $("#mt-title").textContent = M.title; $("#mt-intro").textContent = M.intro;
+  $("#mt-grid").innerHTML = M.trends.map(t => `<article class="panel mt" style="--mc:${SC[t.strength] || "var(--brand)"}"><div class="mt-top"><span class="mt-n">Trend ${t.n}</span><span class="mt-s" title="Evidence strength">${esc(t.strength)} evidence</span></div><h3>${esc(t.title)}</h3><p class="msg">${esc(t.message)}</p>`
+    + (t.stat ? `<div class="fig"><b>${esc(t.stat.n)}</b><span>${esc(t.stat.text)}</span></div><span class="src">Source: ${esc(t.stat.source)}</span>` : `<p class="fact">${esc(t.fact || "")}</p>`)
+    + `<p class="qs"><b>WHAT IT MEANS FOR QS</b>${esc(t.qs)}</p></article>`).join("");
+  $("#mt-quotes").innerHTML = (M.quotes || []).map(q => `<div class="panel mt-q"><q>${esc(q.text)}</q><span>${esc(q.context)}</span></div>`).join("");
+  $("#mt-qsrc").textContent = M.quotesSource || "";
+  $("#mt-close").innerHTML = M.closing ? `<h3>${esc(M.closing.title)}</h3><div class="mt-acts">${M.closing.actions.map(a => `<div><b>${esc(a.name)}</b><span>${esc(a.text)}</span></div>`).join("")}</div>` : "";
+})();
+
 /* ---------- Nav highlight ---------- */
 const navLinks = [...document.querySelectorAll(".nav a")];
 if("IntersectionObserver" in window){
   const io = new IntersectionObserver(es => es.forEach(en => { if(en.isIntersecting) navLinks.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + en.target.id)); }), {rootMargin:"-45% 0px -50% 0px"});
-  ["home","concepts","ecosystem","e2e","videos"].forEach(id => io.observe(document.getElementById(id)));
+  ["home","trends","concepts","ecosystem","e2e","videos"].filter(id => document.getElementById(id)).forEach(id => io.observe(document.getElementById(id)));
 }
 renderEco();
 

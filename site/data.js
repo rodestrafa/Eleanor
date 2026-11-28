@@ -15,7 +15,7 @@ window.OFFERING = {
   meta: {
     title: "Eleanor",
     subtitle: "AI applied to QS · NTT DATA",
-    version: "Draft v0.13",
+    version: "Draft v0.14",
     updated: "28/11/2026",
     owner: "QS unit · NTT DATA",
     audience: "QS team and executive team"
@@ -54,6 +54,53 @@ window.OFFERING = {
       { n: "45%", text: "of AI-generated code samples introduced an OWASP Top 10 vulnerability", source: "Veracode 2025 GenAI Code Security Report", url: "https://www.veracode.com/resources/analyst-reports/2025-genai-code-security-report/" },
       { n: "$600B", text: "lost every year to unplanned downtime in the Global 2000", source: "Splunk and Oxford Economics, The Hidden Costs of Downtime 2026", url: "https://www.oxfordeconomics.com/resource/the-hidden-costs-of-downtime-2026/" }
     ]
+  },
+
+  /* ---------- Market trends (headlines from the deck "QE Market Trends 2026", v2.6) ----------
+     strength: evidence strength in the deck (Strong / Medium / Emerging)
+     stat: optional headline figure; fact: optional text-only evidence */
+  marketTrends: {
+    eyebrow: "Market trends 2026",
+    title: "AI made creating software cheap. Trusting it did not.",
+    intro: "Eight Quality Engineering trends, one direction: toward trusted outcomes. As software and AI systems become more autonomous, evidence-based assurance becomes a strategic capability.",
+    trends: [
+      { n: 1, title: "The bottleneck moves to verification", strength: "Strong", message: "Writing code got cheap; trusting it did not.",
+        stat: { n: "32.7%", text: "of AI-generated pull requests accepted, vs 84.4% of human ones", source: "LinearB 2026 Software Engineering Benchmarks (8.1M PRs)" },
+        qs: "Scale AI-assisted verification, security gates and risk-based review around AI-generated code." },
+      { n: 2, title: "Speed without assurance creates exposure", strength: "Strong", message: "Speed you cannot verify is not velocity, it is exposure.",
+        stat: { n: "$600B", text: "yearly cost of unplanned downtime for the Global 2000", source: "Splunk and Oxford Economics, Hidden Costs of Downtime 2026" },
+        qs: "Sell and measure quality outcomes: escapes, change failure, critical-journey resilience, recovery." },
+      { n: 3, title: "AI amplifies engineering maturity", strength: "Strong", message: "AI is an amplifier, not a fix.",
+        stat: { n: "89.0%", text: "pursue GenAI in quality engineering; only 15.0% have scaled it", source: "World Quality Report 2025-26" },
+        qs: "Move from isolated copilots to governed, integrated QE platforms with reusable assets." },
+      { n: 4, title: "Confidence runs ahead of readiness", strength: "Strong", message: "Confidence is being granted faster than it is earned.",
+        stat: { n: "46.0%", text: "of developers distrust AI accuracy; only 3.0% trust it highly", source: "Stack Overflow Developer Survey 2025" },
+        qs: "Offer executives a short trust and readiness assessment built on neutral sources." },
+      { n: 5, title: "Autonomy changes the quality gate", strength: "Medium", message: "More autonomy demands more evidence.",
+        fact: "From a one-time gate to a loop: evaluate, release, observe, detect, re-evaluate. NIST AI RMF and EU DORA (applicable from January 2025) point the same way.",
+        qs: "Continuous Assurance: automated evidence, policy gates, risk scoring, production signals, audit." },
+      { n: 6, title: "The AI inside the pipeline must be governed", strength: "Medium", message: "AI earns its authority step by step.",
+        stat: { n: "92.0%", text: "accuracy of a flaky-test classifier at a regulated bank, still advisory only: accuracy and authority are different questions", source: "Practitioner case, VLCTESTING 2026" },
+        qs: "Evaluate our own agents: golden sets, red-teaming, drift, rollback; healing never weakens an assertion." },
+      { n: 7, title: "Test the AI, not just with AI", strength: "Emerging", message: "Users are no longer only human: test the AI and the agents.",
+        fact: "AI for Quality Engineering and Quality Engineering for AI are two needs with different failure modes. ISTQB already certifies both (CT-AI and CT-GenAI).",
+        qs: "A dual portfolio: AI-enabled QE transformation plus AI and Agent Assurance." },
+      { n: 8, title: "Outcomes and risk over activity", strength: "Medium", message: "Measure outcomes, not activity.",
+        stat: { n: "86.1%", text: "of teams rate human oversight of AI functional testing as extremely important", source: "Applause" },
+        qs: "Report risks evaluated, escaped defects, detection time and AI cost per useful result." }
+    ],
+    quotes: [
+      { text: "Everything passed. But the system is wrong.", context: "The agent lacked a business rule; every check was green." },
+      { text: "A coding agent's 'done' is a claim, not evidence.", context: "When the same agent writes code and tests, tests pass by construction." },
+      { text: "What is not predictable is not adopted, it is forgotten.", context: "Repeatable steps go to scripts; judgement goes to AI with human review." },
+      { text: "Small steps mean fewer hallucinations.", context: "Governance and traceability above all, from requirement to evidence." }
+    ],
+    quotesSource: "Practitioner talks, VLCTESTING 2026 (expert views, not market data)",
+    closing: { title: "The future of QE is not more testing. It is trust at scale.", actions: [
+      { name: "Industrialise", text: "Standardise AI-enabled QE capabilities, reusable assets and outcome metrics." },
+      { name: "Expand", text: "Build Continuous Assurance and AI and Agent Assurance offerings." },
+      { name: "Prove", text: "Measure adoption, risk outcomes and repeatability on real client systems before scaling." }
+    ] }
   },
 
   /* ---------- Key concepts (slide "Key entities on AI-Native") ---------- */
