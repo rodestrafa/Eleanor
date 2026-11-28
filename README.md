@@ -7,7 +7,7 @@ Static site for the NTT DATA Quality Services AI offering (agencies, ecosystem, 
 - `site/app.js`: all the logic (rendering from `data.js`, router, STLC E2E canvas, PNG/PDF/JSON export, PPTX cards).
 - `site/data.js`: all the content. To update the site, edit this file.
 - `site/_headers`: security headers (Content-Security-Policy and others) and cache rules that Cloudflare Pages applies.
-- `site/videos/`, `site/assets/`, `site/fonts/`: media, logo, icons and fonts. Each file stays under 25 MB (Cloudflare Pages limit). Fonts are WOFF2.
+- `site/videos/`, `site/assets/`, `site/fonts/`: media, logo, icons and fonts. Each file stays under 25 MB (Cloudflare Pages limit). Fonts (Inter and Noto Sans, both OFL) are self-hosted WOFF2: the site makes no request to third parties.
 
 ## Code quality
 
