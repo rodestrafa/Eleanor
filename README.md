@@ -24,7 +24,11 @@ Rules to keep the site secure under the Content-Security-Policy in `site/_header
 - external links use `safeUrl()` (http/https only) and `rel="noopener noreferrer"`.
 If a new external host is needed (fonts, images, scripts), add it to the CSP in `site/_headers`.
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare)
+
+The Cloudflare project `eleanor` was created as a **Worker with static assets** (Workers Builds). `wrangler.jsonc` tells `npx wrangler deploy` to serve `./site`; leave the build command empty and the deploy command as `npx wrangler deploy`. The site is then at `https://eleanor.<your-subdomain>.workers.dev`.
+
+Alternative (Cloudflare Pages):
 
 Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → `rodestrafa/eleanor`.
 Project name `eleanor`, framework preset *None*, build command empty, build output directory `site`.
