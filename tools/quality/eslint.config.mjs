@@ -1,0 +1,14 @@
+import js from "@eslint/js";
+import globals from "globals";
+export default [
+  js.configs.recommended,
+  {
+    files: ["**/*.js"],
+    languageOptions: { ecmaVersion: 2023, sourceType: "script", globals: { ...globals.browser } },
+    rules: {
+      eqeqeq: "error", "no-var": "error", "prefer-const": "warn",
+      "no-eval": "error", "no-implied-eval": "error", "no-new-func": "error", "no-script-url": "error",
+      complexity: ["warn", 15], "max-depth": ["warn", 4]
+    }
+  }
+];

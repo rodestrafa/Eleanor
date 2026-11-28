@@ -8,7 +8,10 @@ const agById = id => D.agencies.find(a => a.id === id);
 const vidById = id => D.videos.find(v => v.id === id);
 const st = a => D.statuses[a.status] || Object.values(D.statuses)[0];
 const hasVideo = a => !!(a.video && vidById(a.video) && vidById(a.video).file);
-function store(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
+function store(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); }catch{ return null; } }
+/* Only http(s) links are rendered as href (defence in depth for URLs coming from data.js) */
+const safeUrl = u => { const t = String(u ?? "").trim(); return /^https?:\/\//i.test(t) ? t : ""; };
+const EXT = 'target="_blank" rel="noopener noreferrer"';
 const ICON = t => { const fr = {concept:0, build:0.5, beta:0.75, ok:1}[t] ?? 0, r = 7, c = 9, a = fr*2*Math.PI - Math.PI/2;
   const arc = fr >= 1 ? `<circle cx="${c}" cy="${c}" r="${r}" fill="var(--sc)"/><path d="M5.6 9.2l2.3 2.3 4.5-4.6" fill="none" stroke="var(--panel)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
     : fr > 0 ? `<path d="M${c} ${c} L${c} ${c-r} A${r} ${r} 0 ${fr>0.5?1:0} 1 ${(c+r*Math.cos(a)).toFixed(2)} ${(c+r*Math.sin(a)).toFixed(2)} Z" fill="var(--sc)"/>` : "";
@@ -23,10 +26,10 @@ const icById = id => IC.find(i => i.id === id);
 const lum = hex => { const n = parseInt(hex.slice(1), 16); return (0.299*((n>>16)&255) + 0.587*((n>>8)&255) + 0.114*(n&255))/255; };
 const icFg = i => lum(i.color) > .62 ? "#111111" : "#ffffff";
 function icoHTML(id){ const i = icById(id); if(!i) return "";
-  if(i.kind === "line") return `<span class="ico line" title="${esc(i.label)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${i.path}"/></svg></span>`;
+  if(i.kind === "line") return `<span class="ico line" role="img" aria-label="${esc(i.label)}" title="${esc(i.label)}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${i.path}"/></svg></span>`;
   const style = `background:${i.color};color:${icFg(i)}`;
-  if(i.kind === "mono") return `<span class="ico" style="${style}" title="${esc(i.label)}"><b>${esc(i.text)}</b></span>`;
-  return `<span class="ico" style="${style}" title="${esc(i.label)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${i.path}"/></svg></span>`; }
+  if(i.kind === "mono") return `<span class="ico" style="${style}" role="img" aria-label="${esc(i.label)}" title="${esc(i.label)}"><b aria-hidden="true">${esc(i.text)}</b></span>`;
+  return `<span class="ico" style="${style}" role="img" aria-label="${esc(i.label)}" title="${esc(i.label)}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="${i.path}"/></svg></span>`; }
 
 /* ---------- Theme (dark by default, like the recruiting site) ---------- */
 function setModo(m){ document.documentElement.setAttribute("data-modo", m); store("qs-modo", m); document.querySelectorAll("[data-modo-toggle]").forEach(b => b.textContent = m === "claro" ? "Dark theme" : "Light theme"); }
@@ -45,7 +48,7 @@ $("#h-quote").textContent = D.hero.quote;
 const prod = D.agencies.filter(a => a.status === "productiva").length;
 $("#kpis").innerHTML = [["k-br", D.domains.length, "QSE domains"], ["", D.agencies.length, "agencies on the map"], ["k-ok", prod, "productive agencies"], ["k-br", D.videos.filter(v => v.file).length, "videos available"]]
   .map(([c,n,l]) => `<div class="panel kpi ${c}"><b>${n}</b><span>${esc(l)}</span></div>`).join("");
-$("#mm-gov").innerHTML = `<a href="#governance" style="color:inherit;text-decoration:none">${esc(D.governance.name)} ›</a>`;
+$("#mm-gov").innerHTML = `<a href="#governance">${esc(D.governance.name)} ›</a>`;
 $("#mm-cols").innerHTML = D.domains.map(d => { const ags = D.agencies.filter(a => a.domain === d.id);
   return `<button class="mm-col" style="--dc:${domColor[d.id]||'var(--brand)'}" data-dom="${d.id}"><b>${esc(d.name)}</b><i>${esc(d.purpose)}</i><span class="mm-dots">${ags.map(a => `<span class="st-${st(a).tone}" title="${esc(a.name)} · ${esc(st(a).label)}"></span>`).join("")}</span></button>`; }).join("");
 $("#mm-cols").addEventListener("click", e => { const b = e.target.closest("[data-dom]"); if(b){ selectDomain(b.dataset.dom); $("#ecosystem").scrollIntoView(); } });
@@ -56,7 +59,7 @@ $("#mm-cols").addEventListener("click", e => { const b = e.target.closest("[data
   $("#sh-rows").innerHTML = `<div class="shift-row head"><span>Traditional QA</span><span></span><span>Agent-based QA</span></div>` +
     S.rows.map(([a,b]) => `<div class="shift-row"><span class="from">${esc(a)}</span><span class="arrow" aria-hidden="true">→</span><span class="to">${esc(b)}</span></div>`).join("");
   $("#sh-trust").innerHTML = `<span class="eyebrow">Our differentiator</span><h3>${esc(S.trust.name)}</h3><p>${esc(S.trust.text)}</p><div class="trust-pillars">${S.trust.pillars.map(p => `<div class="trust-p">${icoHTML(p.icon)}<div><b>${esc(p.name)}</b><span>${esc(p.text)}</span></div></div>`).join("")}</div>`;
-  $("#sh-stats").innerHTML = S.stats.map(x => `<div class="panel stat"><b>${esc(x.n)}</b><p>${esc(x.text)}</p><a href="${esc(x.url)}" target="_blank" rel="noopener">Source: ${esc(x.source)}</a></div>`).join("");
+  $("#sh-stats").innerHTML = S.stats.map(x => `<div class="panel stat"><b>${esc(x.n)}</b><p>${esc(x.text)}</p>${safeUrl(x.url) ? `<a href="${esc(safeUrl(x.url))}" ${EXT}>Source: ${esc(x.source)}</a>` : `<span class="small muted">Source: ${esc(x.source)}</span>`}</div>`).join("");
 }
 
 /* ---------- Concepts ---------- */
@@ -109,7 +112,7 @@ $("#journey").addEventListener("click", e => { const g = e.target.closest("[data
 
 /* ---------- Videos ---------- */
 $("#vids").innerHTML = D.videos.map(v => { const ag = D.agencies.find(a => a.video === v.id);
-  return `<article class="panel vcard">${v.file ? `<video class="vid" controls preload="metadata" src="${esc(v.file)}"></video>` : `<div class="vpend">${esc(v.pendingText||'Pending')}</div>`}
+  return `<article class="panel vcard">${v.file ? `<video class="vid" controls preload="metadata" src="${esc(v.file)}" aria-label="${esc(v.title)}"></video>` : `<div class="vpend">${esc(v.pendingText||'Pending')}</div>`}
   <div class="meta"><h3>${esc(v.title)}</h3><div class="row"><span class="small muted">${v.file ? esc([v.lang, v.duration, v.version].filter(Boolean).join(' · ')) : 'Pending'}</span>
   <span style="display:flex;gap:6px">${ag?`<a class="btn sm" href="#agency/${ag.id}">Agency</a>`:''}${v.file?`<a class="btn sm primary" href="${esc(v.file)}" download>Download</a>`:''}</span></div></div></article>`; }).join("");
 
@@ -135,7 +138,18 @@ renderEco();
 
 /* =================== ASSISTANT (quick configuration) =================== */
 const DEFAULT = Object.assign({repo:"github", docTools:[], ragStages:["plan","gherkin"]}, JSON.parse(JSON.stringify(E.presets[0].config)));
-let cfg = Object.assign({}, DEFAULT, store("qs-e2e-v4") || {});
+const CFG_ARRAYS = ["docTools","ragStages","reporting","addons","mcps","ragSources"];
+/* Keeps only known keys with the expected types (array of strings, boolean or string) */
+function sanitizeCfg(c){
+  const out = JSON.parse(JSON.stringify(DEFAULT)); if(!c || typeof c !== "object") return out;
+  Object.keys(DEFAULT).forEach(k => { const v = c[k], d = DEFAULT[k];
+    if(Array.isArray(d)){ if(Array.isArray(v)) out[k] = v.filter(x => typeof x === "string").map(x => x.slice(0, 80)); }
+    else if(typeof d === "boolean"){ if(typeof v === "boolean") out[k] = v; }
+    else if(typeof v === "string") out[k] = v.slice(0, 80); });
+  CFG_ARRAYS.forEach(k => { if(!Array.isArray(out[k])) out[k] = []; });
+  return out;
+}
+let cfg = sanitizeCfg(store("qs-e2e-v4"));
 if(!E.platforms.some(x => x.id === cfg.platform)) cfg.platform = DEFAULT.platform;
 const techById = id => E.technologies.find(t => t.id === id);
 const lbl = (arr, id) => (arr.find(o => o.id === id) || {}).label || id;
@@ -207,7 +221,8 @@ function readForm(){
   if(f.querySelector('input[name="docTools"]')) cfg.docTools = many("docTools");
   cfg.testMgmt = one("testMgmt"); cfg.gherkinLang = one("gherkinLang");
   const oldTech = cfg.tech; cfg.tech = one("tech");
-  if(f.framework) cfg.framework = cfg.tech !== oldTech ? techById(cfg.tech).frameworks[0] : f.framework.value;
+  const newTech = techById(cfg.tech) || E.technologies[0];
+  if(f.framework) cfg.framework = cfg.tech !== oldTech ? newTech.frameworks[0] : f.framework.value;
   if(f.language) cfg.language = f.language.value;
   cfg.execution = one("execution"); cfg.reporting = many("reporting"); cfg.addons = many("addons"); cfg.mcps = many("mcps");
   if(f.querySelector('input[name="ragSources"]')){ cfg.ragSources = many("ragSources"); cfg.ragStages = many("ragStages"); }
@@ -217,7 +232,7 @@ $("#cfg").addEventListener("change", () => { readForm(); cfgChanged(); });
 $("#cfg").addEventListener("toggle", () => store("qs-e2e-open", [...document.querySelectorAll("details.step[open]")].map(d => d.dataset.step)), true);
 $("#cfg").addEventListener("click", e => {
   const y = e.target.closest("[data-yn]"); if(y){ cfg[y.dataset.yn] = y.dataset.v === "1"; cfgChanged(); return; }
-  const p = e.target.closest("[data-preset]"); if(p){ const pr = E.presets.find(x => x.id === p.dataset.preset); cfg = Object.assign({}, DEFAULT, JSON.parse(JSON.stringify(pr.config))); cfgChanged(); toast("Example loaded in the assistant: click Generate canvas"); return; }
+  const p = e.target.closest("[data-preset]"); if(p){ const pr = E.presets.find(x => x.id === p.dataset.preset); cfg = sanitizeCfg(pr.config); cfgChanged(); toast("Example loaded in the assistant: click Generate canvas"); return; }
   if(e.target.closest("[data-addsug]")){ cfg.mcps = [...new Set([...cfg.mcps, ...suggestedMcps(cfg)])]; cfgChanged(); }
 });
 $("#cfg").addEventListener("submit", e => e.preventDefault());
@@ -236,10 +251,30 @@ const TYPES = {
 };
 const FLOW = new Set(["stage","agency"]);
 const BOARD_KEY = "qs-board-v4";
-let board = store(BOARD_KEY), zoom = 1, selEdge = null, uid = Date.now() % 100000;
+let board = null, zoom = 1, selEdge = null, uid = Date.now() % 100000;
 const sel = new Set();
 const nid = p => p + "-" + (uid++).toString(36);
 const nodeEls = new Map();
+const SIDES = new Set(["t","r","b","l"]);
+const safeId = (v, fb) => { const t = String(v ?? ""); return /^[\w-]{1,80}$/.test(t) ? t : fb; };
+const num = (v, fb, min = -1e5, max = 1e5) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fb; };
+const txt = (v, max = 2000) => String(v ?? "").slice(0, max);
+/* Normalises a board read from localStorage, a JSON file or data.js: ids, numbers and enums are coerced,
+   so nothing from the file can reach innerHTML or SVG attributes unescaped. Returns null if unusable. */
+function sanitizeBoard(b){
+  if(!b || typeof b !== "object" || !Array.isArray(b.nodes)) return null;
+  const ids = new Set();
+  const nodes = b.nodes.filter(n => n && typeof n === "object").slice(0, 500).map((n, i) => {
+    let id = safeId(n.id, "n-imp" + i); while(ids.has(id)) id += "x"; ids.add(id);
+    return { id, type: n.type in TYPES ? n.type : "note", x: num(n.x, 40, 0), y: num(n.y, 40, 0), w: num(n.w, 240, 120, 4000),
+      title: txt(n.title, 300), tag: txt(n.tag, 300), body: txt(n.body),
+      icons: Array.isArray(n.icons) ? n.icons.filter(id => typeof id === "string" && icById(id)) : [] };
+  });
+  const edges = (Array.isArray(b.edges) ? b.edges : []).filter(e => e && ids.has(String(e.from)) && ids.has(String(e.to))).slice(0, 2000).map((e, i) => ({
+    id: safeId(e.id, "e-imp" + i), from: String(e.from), to: String(e.to),
+    fs: SIDES.has(e.fs) ? e.fs : undefined, ts: SIDES.has(e.ts) ? e.ts : undefined, dir: e.dir === "both" ? "both" : "one" }));
+  return { title: txt(b.title, 60), nodes, edges };
+}
 
 
 function boardFromConfig(c){
@@ -260,7 +295,7 @@ function boardFromConfig(c){
   integ.forEach(n => { const x = Math.max(n.ax, lastX + 240); lastX = x; nodes.push({id:n.id, type:n.type, x, y:720, w:220, title:n.title, tag:"", body:n.body, icons:n.icons}); n.targets.forEach(k => edges.push({id:"ei-"+n.id+k, from:n.id, to:"st-"+k, fs:"t", ts:"b", dir:"one"})); });
   return {nodes, edges, title: (board && board.title) || ""};
 }
-if(!board || !Array.isArray(board.nodes)) board = boardFromConfig(cfg);
+board = sanitizeBoard(store(BOARD_KEY)) || boardFromConfig(cfg);
 $("#projectName").value = board.title || "";
 
 const saveBoard = () => store(BOARD_KEY, board);
@@ -407,27 +442,31 @@ mapa.addEventListener("pointerdown", e => {
   const r = mapa.getBoundingClientRect(); if(e.clientX - r.left > mapa.clientWidth || e.clientY - r.top > mapa.clientHeight) return; // scrollbars
   if(e.target.closest("#ebar") || e.target.closest("#flechas g")) return;
   const el = e.target.closest(".nodo"), p = toBoard(e.clientX, e.clientY);
-  if(!el){
-    if(selEdge){ selEdge = null; renderEdges(); }
-    if(e.pointerType === "touch") return; // let touch scroll the canvas
-    const add = e.shiftKey || e.metaKey || e.ctrlKey; if(!add) setSel([]);
-    act = {mode:"marquee", x0:p.x, y0:p.y, base:new Set(sel)};
-    const m = $("#marquee"); m.style.display = "block"; m.style.left = p.x + "px"; m.style.top = p.y + "px"; m.style.width = m.style.height = "0px";
-    mapa.setPointerCapture(e.pointerId); e.preventDefault(); return;
-  }
-  if(e.target.closest("[contenteditable],button")) return;
+  if(el && e.target.closest("[contenteditable],button")) return;
+  if(selEdge){ selEdge = null; renderEdges(); }
+  const started = el ? startOnNode(e, el, p) : startMarquee(e, p);
+  if(started){ mapa.setPointerCapture(e.pointerId); e.preventDefault(); }
+});
+const multiKey = e => e.shiftKey || e.metaKey || e.ctrlKey;
+/* Empty canvas: frame selection (touch scrolls instead). Returns true when an action started. */
+function startMarquee(e, p){
+  if(e.pointerType === "touch") return false;
+  if(!multiKey(e)) setSel([]);
+  act = {mode:"marquee", x0:p.x, y0:p.y, base:new Set(sel)};
+  const m = $("#marquee"); m.style.display = "block"; m.style.left = p.x + "px"; m.style.top = p.y + "px"; m.style.width = m.style.height = "0px";
+  return true;
+}
+/* On a box: an edge or port starts a connection, the body starts a drag of the selection */
+function startOnNode(e, el, p){
   const n = nodeById(el.dataset.id), port = e.target.closest(".port");
   const side = port ? port.dataset.side : sideAt(n, p, EDGE_TOL/zoom);
-  if(selEdge){ selEdge = null; renderEdges(); }
-  if(side){ act = {mode:"link", from:n.id, side}; mapa.classList.add("linking"); }
-  else {
-    if(e.shiftKey || e.metaKey || e.ctrlKey){ if(sel.has(n.id)){ sel.delete(n.id); renderSel(); return; } sel.add(n.id); renderSel(); }
-    else if(!sel.has(n.id)) setSel([n.id]);
-    act = {mode:"drag", p0:p, snap:JSON.stringify(board), moved:false, items:[...sel].map(id => { const k = nodeById(id); return {k, x:k.x, y:k.y, el:nodeEls.get(id)}; }).filter(i => i.k && i.el)};
-    act.items.forEach(i => i.el.classList.add("drag"));
-  }
-  mapa.setPointerCapture(e.pointerId); e.preventDefault();
-});
+  if(side){ act = {mode:"link", from:n.id, side}; mapa.classList.add("linking"); return true; }
+  if(multiKey(e)){ if(sel.has(n.id)){ sel.delete(n.id); renderSel(); return false; } sel.add(n.id); renderSel(); }
+  else if(!sel.has(n.id)) setSel([n.id]);
+  act = {mode:"drag", p0:p, snap:JSON.stringify(board), moved:false, items:[...sel].map(id => { const k = nodeById(id); return {k, x:k.x, y:k.y, el:nodeEls.get(id)}; }).filter(i => i.k && i.el)};
+  act.items.forEach(i => i.el.classList.add("drag"));
+  return true;
+}
 mapa.addEventListener("pointermove", e => {
   const p = toBoard(e.clientX, e.clientY);
   if(!act){ // hover: crosshair near an edge of a box
@@ -469,10 +508,17 @@ document.addEventListener("keydown", e => {
   if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && canvasActive){ e.preventDefault(); undo(); return; }
   if(e.key === "Escape"){ closePicker(); if(selEdge){ selEdge = null; renderEdges(); } if(sel.size) setSel([]); return; }
   if(!canvasActive) return;
-  if(e.key === "Delete" || e.key === "Backspace"){ if(selEdge){ e.preventDefault(); deleteEdge(selEdge); } else if(sel.size){ e.preventDefault(); deleteNodes([...sel]); } return; }
+  if(e.key === "Delete" || e.key === "Backspace"){ deleteSelection(e); return; }
   const mv = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[e.key];
-  if(mv && sel.size){ e.preventDefault(); pushUndo(); const s = e.shiftKey ? 1 : 10; sel.forEach(id => { const n = nodeById(id); n.x = Math.max(0, n.x + mv[0]*s); n.y = Math.max(0, n.y + mv[1]*s); const el = nodeEls.get(id); el.style.left = n.x + "px"; el.style.top = n.y + "px"; }); saveBoard(); renderEdges(); }
+  if(mv && sel.size){ e.preventDefault(); nudgeSelection(mv, e.shiftKey ? 1 : 10); }
 });
+function deleteSelection(e){ if(selEdge){ e.preventDefault(); deleteEdge(selEdge); } else if(sel.size){ e.preventDefault(); deleteNodes([...sel]); } }
+/* Arrow keys move the selected boxes (10 px, or 1 px with Shift) */
+function nudgeSelection(mv, step){
+  pushUndo();
+  sel.forEach(id => { const n = nodeById(id), el = nodeEls.get(id); if(!n || !el) return; n.x = Math.max(0, n.x + mv[0]*step); n.y = Math.max(0, n.y + mv[1]*step); el.style.left = n.x + "px"; el.style.top = n.y + "px"; });
+  saveBoard(); renderEdges();
+}
 
 /* Arrange like PowerPoint: align and distribute the selected boxes */
 const AR = [
@@ -579,10 +625,10 @@ function renderSlide(){
   return cv;
 }
 function toast(msg){ const t = $("#toast"); t.textContent = msg; clearTimeout(toast._t); toast._t = setTimeout(() => t.textContent = "", 3500); }
-const fname = ext => "STLC-E2E_" + (board.title || "canvas").replace(/[^\w\-]+/g, "_").slice(0, 40) + "." + ext;
+const fname = ext => "STLC-E2E_" + (board.title || "canvas").replace(/[^\w-]+/g, "_").slice(0, 40) + "." + ext;
 function download(blob, name){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
-async function ready(){ try{ if(document.fonts) await Promise.all([document.fonts.load(F(400,16)), document.fonts.load(F(600,16)), document.fonts.load(F(700,16))]); }catch(e){} if(!logoImg.complete) await new Promise(r => { logoImg.onload = logoImg.onerror = r; }); }
-$("#exp-png").addEventListener("click", async () => { await ready(); try{ renderSlide().toBlob(b => { download(b, fname("png")); toast("PNG generated"); }, "image/png"); }catch(e){ toast("Export is not available in this view"); } });
+async function ready(){ try{ if(document.fonts) await Promise.all([document.fonts.load(F(400,16)), document.fonts.load(F(600,16)), document.fonts.load(F(700,16))]); }catch{ /* fonts API unavailable: export falls back to system fonts */ } if(!logoImg.complete) await new Promise(r => { logoImg.onload = logoImg.onerror = r; }); }
+$("#exp-png").addEventListener("click", async () => { await ready(); try{ renderSlide().toBlob(b => { download(b, fname("png")); toast("PNG generated"); }, "image/png"); }catch{ toast("Export is not available in this view"); } });
 $("#exp-pdf").addEventListener("click", async () => { await ready();
   try{ const jpg = atob(renderSlide().toDataURL("image/jpeg", 0.95).split(",")[1]); const img = new Uint8Array(jpg.length); for(let i=0;i<jpg.length;i++) img[i] = jpg.charCodeAt(i);
     const enc = s => new TextEncoder().encode(s), parts = [], offs = []; let len = 0; const push = b => { parts.push(b); len += b.length; };
@@ -595,10 +641,10 @@ $("#exp-pdf").addEventListener("click", async () => { await ready();
     obj(5, [enc(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`)]);
     const xref = len; let x = "xref\n0 6\n0000000000 65535 f \n"; for(let i=1;i<=5;i++) x += String(offs[i]).padStart(10,"0") + " 00000 n \n";
     push(enc(x + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`)); download(new Blob(parts, {type:"application/pdf"}), fname("pdf")); toast("PDF generated");
-  }catch(e){ toast("Export is not available in this view"); } });
+  }catch{ toast("Export is not available in this view"); } });
 $("#exp-json").addEventListener("click", () => { download(new Blob([JSON.stringify({version:2, board, cfg}, null, 2)], {type:"application/json"}), fname("json")); toast("Canvas saved"); });
 $("#imp-json").addEventListener("change", e => { const f = e.target.files[0]; if(!f) return; const r = new FileReader();
-  r.onload = () => { try{ const j = JSON.parse(r.result); if(!j.board || !Array.isArray(j.board.nodes)) throw 0; pushUndo(); board = j.board; board.edges = board.edges || []; if(j.cfg) cfg = Object.assign({}, DEFAULT, j.cfg); $("#projectName").value = board.title || ""; sel.clear(); selEdge = null; saveBoard(); store("qs-e2e-v4", cfg); renderControls(); renderNodes(); fit(); toast("Canvas loaded"); }catch(err){ toast("The file is not a valid canvas"); } };
+  r.onload = () => { try{ const j = JSON.parse(r.result), nb = sanitizeBoard(j && j.board); if(!nb) throw new Error("Not a canvas file"); pushUndo(); board = nb; if(j.cfg) cfg = sanitizeCfg(j.cfg); $("#projectName").value = board.title || ""; sel.clear(); selEdge = null; saveBoard(); store("qs-e2e-v4", cfg); renderControls(); renderNodes(); fit(); toast("Canvas loaded"); }catch{ toast("The file is not a valid canvas"); } };
   r.readAsText(f); e.target.value = ""; });
 function summaryText(){
   const order = board.nodes.slice().sort((a,b) => (a.type==="stage"?0:1) - (b.type==="stage"?0:1) || a.x - b.x || a.y - b.y);
@@ -606,7 +652,7 @@ function summaryText(){
   return `STLC Runner · End-to-End Testing${board.title ? " · " + board.title : ""}\n` + order.map(n => `- [${(TYPES[n.type]||TYPES.note).label}] ${n.title}${n.tag ? " (" + n.tag + ")" : ""}${icl(n).length ? " {" + icl(n).join(", ") + "}" : ""}${n.body ? ": " + n.body.replace(/\n/g, "; ") : ""}`).join("\n") +
     "\nConnections:\n" + board.edges.map(e => { const a = nodeById(e.from), b = nodeById(e.to); return a && b ? `- ${a.title} ${e.dir === "both" ? "↔" : "→"} ${b.title}` : ""; }).filter(Boolean).join("\n");
 }
-$("#copy-sum").addEventListener("click", () => { const txt = summaryText(); const fb = () => { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); toast("Summary copied"); }catch(e){ toast("Could not copy"); } ta.remove(); };
+$("#copy-sum").addEventListener("click", () => { const txt = summaryText(); const fb = () => { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); toast("Summary copied"); }catch{ toast("Could not copy"); } ta.remove(); };
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast("Summary copied"), fb); else fb(); });
 
 renderControls(); renderNodes();
@@ -616,7 +662,7 @@ requestAnimationFrame(fit);
 const PEND = '<span class="pend">[data pending]</span>';
 const list = (items, ordered) => `<${ordered?'ol':'ul'}>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</${ordered?'ol':'ul'}>`;
 const ul = arr => arr && arr.length ? list(arr) : `<p class="small">${PEND}</p>`;
-const repoOf = a => String((D.repos || {})[a.id] || "").trim();
+const repoOf = a => safeUrl((D.repos || {})[a.id]);
 const exById = id => (D.examples || []).find(x => x.id === id);
 function cardFor(a){
   const c = Object.assign({}, (D.cards || {})[a.id] || {}), x = a.detail || {};
@@ -631,49 +677,67 @@ function cardFor(a){
   return c;
 }
 function autonomyHTML(au){ if(!au) return `<p class="small">${PEND}</p>`;
-  return `<div class="auto"><div class="bars" aria-label="Autonomy level ${au.level} of 3">${[1,2,3].map(i => `<span class="${i <= au.level ? 'f' : ''}" style="height:${16 + i*12}px"></span>`).join("")}</div><div><b>${esc(au.label || "")}</b><p class="small" style="margin-top:4px">${esc(au.text || "")}</p></div></div>`; }
+  return `<div class="auto"><div class="bars" role="img" aria-label="Autonomy level ${au.level} of 3">${[1,2,3].map(i => `<span class="${i <= au.level ? 'f' : ''}" style="height:${16 + i*12}px"></span>`).join("")}</div><div><b>${esc(au.label || "")}</b><p class="small" style="margin-top:4px">${esc(au.text || "")}</p></div></div>`; }
 const crumbs = items => `<nav class="crumbs" aria-label="Breadcrumb">${items.map(([t,h]) => h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`).join("<span>›</span>")}</nav>`;
 
-function agencyPage(a){
-  const d = domById(a.domain), c = cardFor(a), s = st(a), repo = repoOf(a), v = a.video ? vidById(a.video) : null, x = a.detail || {};
-  const sib = D.agencies.filter(z => z.domain === a.domain), i = sib.indexOf(a), prev = sib[(i-1+sib.length)%sib.length], next = sib[(i+1)%sib.length];
-  let h = `<div class="wrap">` + crumbs([["Ecosystem","#ecosystem"],[d.name,"#ecosystem"],[a.name]]);
-  h += `<header class="panel ph st-${s.tone}"><div><span class="eyebrow">${esc(d.name)} · ${esc(d.purpose)} · HitL: ${esc(d.hitl)}</span><h1>${esc(a.name)}</h1>${c.tagline ? `<p class="lead">${esc(c.tagline)}</p>` : ""}
+/* Agency page: built from small section builders to keep each one simple */
+const flowHTML = (steps, numbered) => `<div class="flow">${steps.map((f,j) => `<div class="fstep"><b>${numbered ? (j+1) + ". " : ""}${esc(f.name)}</b><span class="small muted">${esc(f.text)}</span></div>${j < steps.length-1 ? '<span class="farr" aria-hidden="true">→</span>' : ""}`).join("")}</div>`;
+function agencyHeader(a, d, c, s, repo, v){
+  const repoBtn = repo ? `<a class="btn" href="${esc(repo)}" ${EXT}>${icoHTML("github")} Open repository</a>` : `<span class="repo-off" title="Add the URL in data.js › repos">${icoHTML("github")} Repository not linked yet</span>`;
+  return `<header class="panel ph st-${s.tone}"><div><span class="eyebrow">${esc(d.name)} · ${esc(d.purpose)} · HitL: ${esc(d.hitl)}</span><h1>${esc(a.name)}</h1>${c.tagline ? `<p class="lead">${esc(c.tagline)}</p>` : ""}
     <div class="ph-meta">${spill(a)}<div style="flex:1;min-width:200px;max-width:340px">${progHTML(a)}</div></div><p class="ph-sum">${esc(a.summary)}</p></div>
-    <div class="ph-actions">${repo ? `<a class="btn" href="${esc(repo)}" target="_blank" rel="noopener">${icoHTML("github")} Open repository</a>` : `<span class="repo-off" title="Add the URL in data.js › repos">${icoHTML("github")} Repository not linked yet</span>`}
+    <div class="ph-actions">${repoBtn}
     <button class="btn primary" type="button" data-pptx="${a.id}">Download card (PPTX)</button>${a.configurable ? '<a class="btn" href="#e2e">Design on the canvas</a>' : ""}${v && v.file ? '<a class="btn" href="#agency-video">Watch the video</a>' : ""}</div></header>`;
-  h += `<h2 class="ph2">What it solves</h2><div class="grid2"><div class="panel box"><h3>Purpose</h3><p style="color:var(--text)">${esc(c.purpose)}</p>${c.what ? `<p style="margin-top:8px">${esc(c.what)}</p>` : ""}</div><div class="panel box"><h3>Business problems</h3>${ul(c.problems)}</div></div>`;
+}
+function keyConceptsHTML(c, x){
   let k = "";
-  if(c.flow) k += `<div class="panel box"><h3>How it works</h3><div class="flow">${c.flow.map((f,j) => `<div class="fstep"><b>${esc(f.name)}</b><span class="small muted">${esc(f.text)}</span></div>${j < c.flow.length-1 ? '<span class="farr" aria-hidden="true">→</span>' : ""}`).join("")}</div></div>`;
+  if(c.flow) k += `<div class="panel box"><h3>How it works</h3>${flowHTML(c.flow, false)}</div>`;
   else if(x.how) k += `<div class="panel box"><h3>How it works</h3>${list(x.how, true)}</div>`;
   if(c.modes) k += `<div class="panel box"><h3>Modes of the agency</h3><div class="modes">${c.modes.map((m,j) => `<div class="mode"><span class="num">${j+1}</span><b>${esc(m.name)}${m.tag ? ` <i>(${esc(m.tag)})</i>` : ""}</b><span class="small muted">${esc(m.text)}</span></div>`).join("")}</div></div>`;
-  const side = [];
-  if(x.inputs) side.push(`<div class="panel box"><h3>What it needs</h3>${ul(x.inputs)}</div>`);
-  if(x.accelerators) side.push(`<div class="panel box"><h3>Accelerators</h3>${ul(x.accelerators)}</div>`);
+  const side = [["inputs","What it needs"],["accelerators","Accelerators"]].filter(([key]) => x[key]).map(([key,t]) => `<div class="panel box"><h3>${t}</h3>${ul(x[key])}</div>`);
   if(x.positioning) side.push(`<div class="panel box"><h3>Positioning</h3><p>${esc(x.positioning)}</p></div>`);
   if(side.length) k += `<div class="grid2">${side.join("")}</div>`;
   if(c.local) k += `<div class="panel box local"><h3>100% local</h3><p style="color:var(--text)">${esc(c.local)}</p></div>`;
-  if(k) h += `<h2 class="ph2">Key concepts</h2><div class="stack">${k}</div>`;
-  h += `<div class="ph2row"><h2 class="ph2">Agency card</h2><span class="small muted">Updated ${esc(c.updated)} · <button class="linkbtn" type="button" data-pptx="${a.id}">Download as PPTX</button></span></div>`;
-  h += `<div class="ficha"><div class="panel box f-id"><h3>Identity</h3><dl><dt>Agency name</dt><dd>${esc(a.name)}</dd><dt>QA process</dt><dd><span class="chips">${c.process.map(p => `<span class="chip">${esc(p)}</span>`).join("")}</span></dd><dt>Status</dt><dd>${spill(a)}</dd><dt>Functional owner</dt><dd>${c.owner ? esc(c.owner) : PEND}</dd><dt>Repository</dt><dd>${repo ? `<a href="${esc(repo)}" target="_blank" rel="noopener">${esc(repo.replace(/^https?:\/\/(www\.)?/, ""))}</a>` : PEND}</dd></dl></div>
+  return k ? `<h2 class="ph2">Key concepts</h2><div class="stack">${k}</div>` : "";
+}
+function agencyCardHTML(a, c, repo){
+  const repoLink = repo ? `<a href="${esc(repo)}" ${EXT}>${esc(repo.replace(/^https?:\/\/(www\.)?/, ""))}</a>` : PEND;
+  const agents = c.agents.length ? `<table class="atable"><thead><tr><th>Agent</th><th>Role / function</th></tr></thead><tbody>${c.agents.map(g => `<tr><td>${esc(g.name)}</td><td>${g.role ? esc(g.role) : PEND}</td></tr>`).join("")}</tbody></table>` : `<p class="small">${PEND}</p>`;
+  return `<div class="ph2row"><h2 class="ph2">Agency card</h2><span class="small muted">Updated ${esc(c.updated)} · <button class="linkbtn" type="button" data-pptx="${a.id}">Download as PPTX</button></span></div>` +
+    `<div class="ficha"><div class="panel box f-id"><h3>Identity</h3><dl><dt>Agency name</dt><dd>${esc(a.name)}</dd><dt>QA process</dt><dd><span class="chips">${c.process.map(p => `<span class="chip">${esc(p)}</span>`).join("")}</span></dd><dt>Status</dt><dd>${spill(a)}</dd><dt>Functional owner</dt><dd>${c.owner ? esc(c.owner) : PEND}</dd><dt>Repository</dt><dd>${repoLink}</dd></dl></div>
     <div class="panel box f-auto"><h3>Global autonomy</h3>${autonomyHTML(c.autonomy)}</div>
     <div class="panel box f-pur"><h3>Purpose of the agency</h3><p>${esc(c.purpose)}</p></div>
     <div class="panel box f-prob"><h3>Business problems</h3>${ul(c.problems)}</div>
     <div class="panel box f-scope"><h3>Functional scope</h3>${ul(c.scope)}</div>
-    <div class="panel box f-ag"><h3>Agents that make it up</h3>${c.agents.length ? `<table class="atable"><thead><tr><th>Agent</th><th>Role / function</th></tr></thead><tbody>${c.agents.map(g => `<tr><td>${esc(g.name)}</td><td>${g.role ? esc(g.role) : PEND}</td></tr>`).join("")}</tbody></table>` : `<p class="small">${PEND}</p>`}</div></div>
+    <div class="panel box f-ag"><h3>Agents that make it up</h3>${agents}</div></div>
     <div class="ficha4">${[["Limits (not covered)", c.limits], ["Human interaction", c.human], ["Expected value", c.value], ["Risks and dependencies", c.risks]].map(([t,arr]) => `<div class="panel box"><h3>${t}</h3>${ul(arr)}</div>`).join("")}</div>`;
-  if(c.indicators) h += `<h2 class="ph2">Indicators</h2><div class="grid2">${[["Initial phase", c.indicators.initial], ["Every release", c.indicators.release]].map(([t,arr]) => `<div class="panel box"><h3>${t}</h3>${(arr || []).map(z => `<div class="ind"><b>${esc(z.name)}</b><span class="small muted">${esc(z.text)}</span></div>`).join("")}</div>`).join("")}</div>${c.indicators.note ? `<p class="notepill small">${esc(c.indicators.note)}</p>` : ""}`;
-  if(x.caseKpis) h += `<h2 class="ph2">Real case</h2><div class="casebox"><h4 style="margin:0">${esc(x.caseTitle || "")}</h4><div class="casekpis">${x.caseKpis.map(z => `<div><b>${esc(z.value)}</b><span>${esc(z.label)}</span></div>`).join("")}</div>${x.caseNote ? `<p class="small muted">${esc(x.caseNote)}</p>` : ""}</div>`;
-  if(c.closing) h += `<p class="closing">${esc(c.closing)}</p>`;
-  if(v) h += `<h2 class="ph2" id="agency-video">Video</h2>` + (v.file ? `<div class="vwrap"><video class="vid" controls preload="metadata" src="${esc(v.file)}"></video><a class="btn sm" href="${esc(v.file)}" download>Download video (${esc(v.lang)}, ${esc(v.duration)})</a></div>` : `<div class="vpend" style="max-width:820px">${esc(v.pendingText || "Video pending")}</div>`);
-  h += `<nav class="pnav"><a class="btn sm" href="#agency/${prev.id}">← ${esc(prev.name)}</a><a class="btn sm" href="#ecosystem">Back to the ecosystem</a><a class="btn sm primary" href="#agency/${next.id}">${esc(next.name)} →</a></nav></div>`;
-  return h;
 }
-
+function indicatorsHTML(ind){
+  if(!ind) return "";
+  return `<h2 class="ph2">Indicators</h2><div class="grid2">${[["Initial phase", ind.initial], ["Every release", ind.release]].map(([t,arr]) => `<div class="panel box"><h3>${t}</h3>${(arr || []).map(z => `<div class="ind"><b>${esc(z.name)}</b><span class="small muted">${esc(z.text)}</span></div>`).join("")}</div>`).join("")}</div>${ind.note ? `<p class="notepill small">${esc(ind.note)}</p>` : ""}`;
+}
+function caseHTML(x){
+  if(!x.caseKpis) return "";
+  return `<h2 class="ph2">Real case</h2><div class="casebox"><h4 style="margin:0">${esc(x.caseTitle || "")}</h4><div class="casekpis">${x.caseKpis.map(z => `<div><b>${esc(z.value)}</b><span>${esc(z.label)}</span></div>`).join("")}</div>${x.caseNote ? `<p class="small muted">${esc(x.caseNote)}</p>` : ""}</div>`;
+}
+function agencyVideoHTML(v){
+  if(!v) return "";
+  return `<h2 class="ph2" id="agency-video">Video</h2>` + (v.file ? `<div class="vwrap"><video class="vid" controls preload="metadata" src="${esc(v.file)}" aria-label="${esc(v.title)}"></video><a class="btn sm" href="${esc(v.file)}" download>Download video (${esc(v.lang)}, ${esc(v.duration)})</a></div>` : `<div class="vpend" style="max-width:820px">${esc(v.pendingText || "Video pending")}</div>`);
+}
+function agencyPage(a){
+  const d = domById(a.domain), c = cardFor(a), s = st(a), repo = repoOf(a), v = a.video ? vidById(a.video) : null, x = a.detail || {};
+  const sib = D.agencies.filter(z => z.domain === a.domain), i = sib.indexOf(a), prev = sib[(i-1+sib.length)%sib.length], next = sib[(i+1)%sib.length];
+  return `<div class="wrap">` + crumbs([["Ecosystem","#ecosystem"],[d.name,"#ecosystem"],[a.name]]) +
+    agencyHeader(a, d, c, s, repo, v) +
+    `<h2 class="ph2">What it solves</h2><div class="grid2"><div class="panel box"><h3>Purpose</h3><p style="color:var(--text)">${esc(c.purpose)}</p>${c.what ? `<p style="margin-top:8px">${esc(c.what)}</p>` : ""}</div><div class="panel box"><h3>Business problems</h3>${ul(c.problems)}</div></div>` +
+    keyConceptsHTML(c, x) + agencyCardHTML(a, c, repo) + indicatorsHTML(c.indicators) + caseHTML(x) +
+    (c.closing ? `<p class="closing">${esc(c.closing)}</p>` : "") + agencyVideoHTML(v) +
+    `<nav class="pnav"><a class="btn sm" href="#agency/${prev.id}">← ${esc(prev.name)}</a><a class="btn sm" href="#ecosystem">Back to the ecosystem</a><a class="btn sm primary" href="#agency/${next.id}">${esc(next.name)} →</a></nav></div>`;
+}
 function governancePage(){
   let h = `<div class="wrap">` + crumbs([["Ecosystem","#ecosystem"],["Governance"]]);
   h += `<header class="panel ph"><div><span class="eyebrow">Governance · common layer of the four domains</span><h1>${esc(G.title)}</h1><p class="lead">${esc(G.subtitle)}</p></div></header>`;
-  h += `<div class="grid2" style="margin-top:12px"><div class="panel box"><h3>What it is</h3><p style="color:var(--text);font-size:1rem">${esc(G.what)}</p></div>
+  h += `<h2 class="sr-only">Overview</h2><div class="grid2" style="margin-top:12px"><div class="panel box"><h3>What it is</h3><p style="color:var(--text);font-size:1rem">${esc(G.what)}</p></div>
     <div class="panel box"><h3>What it is based on</h3><div class="grid2">${G.foundations.map(f => `<div class="foundation">${icoHTML(f.icon)}<div><b>${esc(f.name)}</b><p class="small">${esc(f.text)}</p></div></div>`).join("")}</div></div></div>`;
   h += `<h2 class="ph2">Market model</h2><div class="panel box"><div class="steps">${G.market.map((m,i) => `<div class="stp"><span class="num">${i+1}</span><b>${esc(m.name)}</b><span class="small muted">${esc(m.text)}</span></div>`).join("")}</div>
     <div class="timeline">${G.states.map(t => `<span>${esc(t)}</span>`).join("")}</div><p class="small muted" style="text-align:center;margin-top:8px">${esc(G.rejectNote)}</p></div>`;
@@ -689,7 +753,7 @@ function examplePage(x){
   let h = `<div class="wrap">` + crumbs([["STLC E2E","#e2e"],["Preloaded E2E agencies","#e2e"],[x.title]]);
   h += `<header class="panel ph"><div><span class="eyebrow">${esc(x.approach)}</span><h1>${esc(x.title)}</h1><p class="lead">${esc(x.summary)}</p>${x.reference ? `<p class="small muted" style="margin-top:8px">${esc(x.reference)}</p>` : ""}</div>
     <div class="ph-actions"><button class="btn primary" type="button" data-exopen="${x.id}">Open on the canvas</button></div></header>`;
-  if(x.phases) h += `<h2 class="ph2">Approach</h2><div class="panel box"><div class="flow">${x.phases.map((f,j) => `<div class="fstep"><b>${j+1}. ${esc(f.name)}</b><span class="small muted">${esc(f.text)}</span></div>${j < x.phases.length-1 ? '<span class="farr" aria-hidden="true">→</span>' : ""}`).join("")}</div></div>`;
+  if(x.phases) h += `<h2 class="ph2">Approach</h2><div class="panel box">${flowHTML(x.phases, true)}</div>`;
   if(x.agents) h += `<h2 class="ph2">Agentic pack</h2><div class="agentcards">${x.agents.map((g,j) => `<div class="mode"><span class="num">${j+1}</span><b>${esc(g.name)}</b><span class="small muted">${esc(g.text)}</span></div>`).join("")}</div>`;
   h += `<div class="grid2" style="margin-top:12px">${x.assets ? `<div class="panel box"><h3>Reusable industrialised assets</h3><div class="chips">${x.assets.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div></div>` : ""}${x.benefits ? `<div class="panel box"><h3>Key benefits</h3><div class="chips">${x.benefits.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div></div>` : ""}</div>`;
   if(x.closing) h += `<p class="closing">${esc(x.closing)}</p>`;
@@ -701,7 +765,7 @@ function examplePage(x){
 let pageOn = false;
 function route(){
   const hsh = location.hash, pv = $("#page-view"), hv = $("#home-view"); let m, html = null;
-  if((m = hsh.match(/^#agency[\/-]([\w-]+)$/)) && agById(m[1])) html = agencyPage(agById(m[1]));
+  if((m = hsh.match(/^#agency[/-]([\w-]+)$/)) && agById(m[1])) html = agencyPage(agById(m[1]));
   else if(hsh === "#governance" && G) html = governancePage();
   else if((m = hsh.match(/^#example\/([\w-]+)$/)) && exById(m[1])) html = examplePage(exById(m[1]));
   if(html !== null){
@@ -724,28 +788,12 @@ function loadPptx(){ return window.PptxGenJS ? Promise.resolve() : new Promise((
 async function makeCardPptx(a, btn){
   if(!a) return; const old = btn ? btn.textContent : ""; if(btn){ btn.disabled = true; btn.textContent = "Generating…"; }
   try{ await loadPptx(); await buildCard(a); }
-  catch(e){ console.error(e); alert("The PPTX could not be generated in this view. Open the site from its folder or from Cloudflare."); }
+  catch(e){ console.error(e); toast("The PPTX could not be generated in this view. Open the site from its folder or from Cloudflare."); }
   finally{ if(btn){ btn.disabled = false; btn.textContent = old; } }
 }
-async function buildCard(a){
-  const c = cardFor(a), d = domById(a.domain), s = st(a), repo = repoOf(a);
-  const P = new window.PptxGenJS(); P.layout = "LAYOUT_WIDE"; P.author = "NTT DATA · Quality Services"; P.company = "NTT DATA"; P.title = a.name + " · agency card";
-  const NAVY = "070F26", BLUE = "0072BC", TXT = "2E404D", LINE = "D6DBE5", WHITE = "FFFFFF", ACC = "4FC3E8", FONT = "Arial", PENDT = "[data pending]";
-  const SC = {ok:"0B7A4D", beta:"8F5800", build:"2A5BD7", concept:"575F73"}[s.tone] || TXT;
-  const logo = String(window.NTT_LOGO_PNG || "").replace(/^data:/, "");
-  const fit = (items, w, h, base, min = 7) => { for(let f = base; f >= min; f -= .5){ const cpl = Math.max(8, (w - .3)*72/(f*.5)); const lines = items.reduce((n,t) => n + Math.max(1, Math.ceil(String(t).length/cpl)), 0); if(lines*f*1.32/72 + .18 <= h) return f; } return min; };
-  const head = (sl, title, sub) => { sl.background = {color:NAVY};
-    sl.addText(title, {x:.45, y:.22, w:10.3, h:.6, fontFace:FONT, fontSize:26, bold:true, color:WHITE, margin:0});
-    if(sub) sl.addText(sub, {x:.45, y:.8, w:10.3, h:.28, fontFace:FONT, fontSize:12, color:ACC, margin:0});
-    sl.addShape(P.ShapeType.rect, {x:11.0, y:.25, w:1.9, h:.62, fill:{color:BLUE}, line:{color:BLUE}});
-    if(logo) sl.addImage({data:logo, x:11.15, y:.34, w:1.6, h:.44});
-    sl.addText(`Eleanor · ${a.name} · Updated ${c.updated} · Internal`, {x:.45, y:7.13, w:10, h:.25, fontFace:FONT, fontSize:8, color:"9AA8B5", margin:0}); };
-  const label = (sl, t, x, y, w) => { sl.addText(t, {x, y, w, h:.24, fontFace:FONT, fontSize:10.5, bold:true, color:WHITE, margin:0}); sl.addShape(P.ShapeType.line, {x, y:y + .27, w, h:0, line:{color:"3A5070", width:.75}}); };
-  const box = (sl, x, y, w, h, fill = WHITE) => sl.addShape(P.ShapeType.roundRect, {x, y, w, h, fill:{color:fill}, line:{color:fill}, rectRadius:.06});
-  const bullets = (sl, arr, x, y, w, h, base = 11) => { const ok = arr && arr.length, items = ok ? arr : [PENDT], f = fit(items, w, h, base);
-    sl.addText(items.map(t => ({text:String(t), options:{bullet: ok ? {indent:12} : false, breakLine:true}})), {x:x + .06, y:y + .05, w:w - .12, h:h - .1, fontFace:FONT, fontSize:f, color: ok ? TXT : "8A96A3", italic:!ok, valign:"top", paraSpaceAfter:3, margin:4}); };
-
-  /* Slide 1: use case card */
+/* Slide builders share one context object K (PptxGenJS instance, card data and drawing helpers) */
+function cardSlide(K){
+  const {P, a, c, d, s, repo, SC, head, label, box, bullets, fit, PENDT, TXT, WHITE, LINE, FONT} = K;
   const s1 = P.addSlide(); head(s1, "Use case – " + a.name, `${d.name} · ${d.purpose} · HitL: ${d.hitl}`);
   label(s1, "Identity", .45, 1.12, 3.3); box(s1, .45, 1.42, 3.3, 2.68);
   const idRows = [["Agency name", a.name], ["QA process", c.process.join(" · ")], ["Status", s.label], ["Functional owner", c.owner || PENDT], ["Repository", repo ? repo.replace(/^https?:\/\/(www\.)?/, "") : PENDT]];
@@ -770,7 +818,9 @@ async function buildCard(a){
   const B = [["Limits (not covered)", c.limits], ["Human interaction", c.human], ["Expected value", c.value], ["Risks and dependencies", c.risks]], bw = (12.43 - 3*.15)/4;
   B.forEach(([t, arr], i) => { const x = .45 + i*(bw + .15); label(s1, t, x, 5.72, bw); box(s1, x, 6.02, bw, 1.05); bullets(s1, arr, x, 6.02, bw, 1.05, 9); });
 
-  /* Slide 2: indicators */
+}
+function indicatorsSlide(K){
+  const {P, a, c, head, label, box, TXT, WHITE, FONT} = K;
   if(c.indicators){ const s2 = P.addSlide(); head(s2, "Indicators – " + a.name, "What the agency measures");
     [["Initial phase", c.indicators.initial || []], ["Every release", c.indicators.release || []]].forEach(([t, arr], k) => { const x = .45 + k*6.33;
       label(s2, t, x, 1.2, 6.1); box(s2, x, 1.55, 6.1, Math.min(4.85, .35 + arr.length*.78));
@@ -779,7 +829,9 @@ async function buildCard(a){
     if(c.indicators.note){ s2.addShape(P.ShapeType.roundRect, {x:2.2, y:6.6, w:8.9, h:.42, fill:{color:WHITE}, line:{color:WHITE}, rectRadius:.2});
       s2.addText(c.indicators.note, {x:2.2, y:6.6, w:8.9, h:.42, fontFace:FONT, fontSize:11, color:TXT, align:"center", valign:"middle", margin:0}); } }
 
-  /* Slide 3: how it works and modes */
+}
+function modesSlide(K){
+  const {P, a, c, head, label, box, fit, TXT, WHITE, BLUE, ACC, FONT} = K;
   if(c.modes || c.flow){ const s3 = P.addSlide(); head(s3, (c.modes ? "Modes – " : "How it works – ") + a.name, c.tagline || c.purpose);
     let y = 1.2;
     if(c.flow){ label(s3, "How it works", .45, y, 12.43); const w = (12.43 - (c.flow.length - 1)*.45)/c.flow.length;
@@ -793,6 +845,27 @@ async function buildCard(a){
       y += .38 + rows*(hh + .12); }
     if(c.local) s3.addText(c.local, {x:.45, y:Math.min(y + .05, 6.6), w:12.43, h:.45, fontFace:FONT, fontSize:10.5, color:WHITE, italic:true, margin:0}); }
 
+}
+async function buildCard(a){
+  const c = cardFor(a), d = domById(a.domain), s = st(a), repo = repoOf(a);
+  const P = new window.PptxGenJS(); P.layout = "LAYOUT_WIDE"; P.author = "NTT DATA · Quality Services"; P.company = "NTT DATA"; P.title = a.name + " · agency card";
+  const NAVY = "070F26", BLUE = "0072BC", TXT = "2E404D", LINE = "D6DBE5", WHITE = "FFFFFF", ACC = "4FC3E8", FONT = "Arial", PENDT = "[data pending]";
+  const SC = {ok:"0B7A4D", beta:"8F5800", build:"2A5BD7", concept:"575F73"}[s.tone] || TXT;
+  const logo = String(window.NTT_LOGO_PNG || "").replace(/^data:/, "");
+  const fit = (items, w, h, base, min = 7) => { for(let f = base; f >= min; f -= .5){ const cpl = Math.max(8, (w - .3)*72/(f*.5)); const lines = items.reduce((n,t) => n + Math.max(1, Math.ceil(String(t).length/cpl)), 0); if(lines*f*1.32/72 + .18 <= h) return f; } return min; };
+  const head = (sl, title, sub) => { sl.background = {color:NAVY};
+    sl.addText(title, {x:.45, y:.22, w:10.3, h:.6, fontFace:FONT, fontSize:26, bold:true, color:WHITE, margin:0});
+    if(sub) sl.addText(sub, {x:.45, y:.8, w:10.3, h:.28, fontFace:FONT, fontSize:12, color:ACC, margin:0});
+    sl.addShape(P.ShapeType.rect, {x:11.0, y:.25, w:1.9, h:.62, fill:{color:BLUE}, line:{color:BLUE}});
+    if(logo) sl.addImage({data:logo, x:11.15, y:.34, w:1.6, h:.44});
+    sl.addText(`Eleanor · ${a.name} · Updated ${c.updated} · Internal`, {x:.45, y:7.13, w:10, h:.25, fontFace:FONT, fontSize:8, color:"9AA8B5", margin:0}); };
+  const label = (sl, t, x, y, w) => { sl.addText(t, {x, y, w, h:.24, fontFace:FONT, fontSize:10.5, bold:true, color:WHITE, margin:0}); sl.addShape(P.ShapeType.line, {x, y:y + .27, w, h:0, line:{color:"3A5070", width:.75}}); };
+  const box = (sl, x, y, w, h, fill = WHITE) => sl.addShape(P.ShapeType.roundRect, {x, y, w, h, fill:{color:fill}, line:{color:fill}, rectRadius:.06});
+  const bullets = (sl, arr, x, y, w, h, base = 11) => { const ok = arr && arr.length, items = ok ? arr : [PENDT], f = fit(items, w, h, base);
+    sl.addText(items.map(t => ({text:String(t), options:{bullet: ok ? {indent:12} : false, breakLine:true}})), {x:x + .06, y:y + .05, w:w - .12, h:h - .1, fontFace:FONT, fontSize:f, color: ok ? TXT : "8A96A3", italic:!ok, valign:"top", paraSpaceAfter:3, margin:4}); };
+
+  const K = {P, a, c, d, s, repo, SC, head, label, box, bullets, fit, PENDT, TXT, WHITE, BLUE, ACC, LINE, FONT};
+  cardSlide(K); indicatorsSlide(K); modesSlide(K);
   await P.writeFile({fileName:`NTTDATA_QS_${a.name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "")}_agency-card.pptx`});
 }
 
@@ -803,12 +876,12 @@ function renderExamples(){
     + E.presets.map(p => `<article class="panel excard preset"><span class="badge" style="color:var(--build);background:color-mix(in srgb,var(--build) 14%,transparent)">Assistant example</span><h4>${esc(p.label)}</h4><p class="small muted">${esc(presetLine(p.config))}</p><div class="foot"><button class="btn sm primary" type="button" data-preopen="${p.id}">Open on canvas</button></div></article>`).join("");
 }
 function loadBoard(b, msg){ pushUndo(); const t = board.title;
-  board = {title:t, nodes:JSON.parse(JSON.stringify(b.nodes)), edges:(b.edges || []).map((e, i) => Object.assign({id:"x" + i + "-" + (uid++).toString(36), dir:"one"}, e))};
+  board = sanitizeBoard({title:t, nodes:b.nodes, edges:(b.edges || []).map((e, i) => Object.assign({id:"x" + i + "-" + (uid++).toString(36), dir:"one"}, e))}) || {title:t, nodes:[], edges:[]};
   sel.clear(); selEdge = null; saveBoard(); renderNodes(); fit(); toast(msg); mapa.scrollIntoView({behavior:"smooth", block:"center"}); }
 function openExample(id){ const x = exById(id); if(x) loadBoard(x.board, "Example loaded: " + x.title + ". Undo restores your previous canvas."); }
 $("#examples").addEventListener("click", e => {
   const o = e.target.closest("[data-exopen]"); if(o){ openExample(o.dataset.exopen); return; }
-  const p = e.target.closest("[data-preopen]"); if(p){ const pr = E.presets.find(x => x.id === p.dataset.preopen); cfg = Object.assign({}, DEFAULT, JSON.parse(JSON.stringify(pr.config))); cfgChanged(); loadBoard(boardFromConfig(cfg), "Example loaded: " + pr.label + ". Undo restores your previous canvas."); }
+  const p = e.target.closest("[data-preopen]"); if(p){ const pr = E.presets.find(x => x.id === p.dataset.preopen); cfg = sanitizeCfg(pr.config); cfgChanged(); loadBoard(boardFromConfig(cfg), "Example loaded: " + pr.label + ". Undo restores your previous canvas."); }
 });
 renderExamples();
 window.addEventListener("hashchange", route); route();

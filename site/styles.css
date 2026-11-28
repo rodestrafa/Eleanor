@@ -1,8 +1,8 @@
 /* Layout: app shell like the recruiting site (sidebar + content), dark theme by default with an optional light theme,
    turquoise accent. Journey: home, concepts, ecosystem by domain, STLC E2E canvas, videos. */
-@font-face{font-family:"Noto Sans";src:url("fonts/NotoSans-400.ttf") format("truetype");font-weight:400;font-display:swap}
-@font-face{font-family:"Noto Sans";src:url("fonts/NotoSans-600.ttf") format("truetype");font-weight:600;font-display:swap}
-@font-face{font-family:"Noto Sans";src:url("fonts/NotoSans-700.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Noto Sans";src:url("fonts/NotoSans-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Noto Sans";src:url("fonts/NotoSans-600.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Noto Sans";src:url("fonts/NotoSans-700.woff2") format("woff2");font-weight:700;font-display:swap}
 :root{
   --bg:#15171e; --bg-2:#1a1d26; --panel:#1f232e; --panel-2:#262b38; --text:#e8eaf2; --muted:#8d94a8; --line:#2e3443; --line-2:#3a4152;
   --brand:#00DFED; --brand-soft:rgba(0,223,237,.12); --brand-glow:rgba(0,223,237,.30);
@@ -16,7 +16,7 @@
 }
 :root[data-modo="claro"]{
   --bg:#f3f4f8; --bg-2:#eceef4; --panel:#ffffff; --panel-2:#f6f7fa; --text:#1b1f2b; --muted:#575f73; --line:#e1e4ec; --line-2:#cfd4df;
-  --brand:#00808a; --brand-soft:rgba(0,128,138,.09); --brand-glow:rgba(0,128,138,.22);
+  --brand:#007079; --brand-soft:rgba(0,128,138,.09); --brand-glow:rgba(0,128,138,.22); /* #007079: 5.3:1 on --bg (WCAG AA) */
   --fill:linear-gradient(135deg,#008a96,#006b78); --on-fill:#ffffff;
   --ok:#0b7a4d; --warn:#8f5800; --build:#2a5bd7; --concept:#575f73; --bad:#c0283a; --violet:#6a46c9; --tile-ring:rgba(0,0,0,.08);
   --shadow:0 1px 2px rgba(20,30,50,.06),0 4px 14px rgba(20,30,50,.05); --shadow-up:0 12px 30px rgba(20,30,50,.16);
@@ -152,13 +152,14 @@ section+section{border-top:1px solid var(--line)}
 .mt .msg{font-weight:600;color:var(--brand);font-size:.9rem}
 .mt .fig b{display:block;font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
 .mt .fig span,.mt .fact{font-size:.82rem;color:var(--muted)}
-.mt .src{font-size:.72rem;color:var(--muted);opacity:.85}
+.mt .src{font-size:.72rem;color:var(--muted)}
 .mt .qs{margin-top:auto;border-top:1px solid var(--line);padding-top:8px;font-size:.8rem}
 .mt .qs b{display:block;font-size:.68rem;letter-spacing:.04em;color:var(--muted)}
 .mt-quotes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 .mt-q{padding:14px 16px;display:grid;gap:6px;align-content:start;border-left:3px solid var(--brand)}
 .mt-q q{font-weight:600;font-size:.95rem;quotes:"\201C" "\201D"}
 .mt-q span{font-size:.8rem;color:var(--muted)}
+.mt-qsrc{margin-top:8px}
 .mt-close{margin-top:16px;padding:18px 20px;display:grid;gap:12px;background:var(--brand-soft);border-radius:var(--radius)}
 .mt-close h3{font-size:1.2rem}
 .mt-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -189,7 +190,7 @@ section+section{border-top:1px solid var(--line)}
 .stl.fade{opacity:.5}
 .legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
-.gov{border:1px dashed var(--brand);border-radius:var(--radius);padding:10px 16px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px;background:var(--brand-soft)}
+.gov{border:1px dashed var(--brand);border-radius:var(--radius);padding:10px 16px;display:block;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px;background:var(--brand-soft)}
 .gov b{color:var(--brand)}
 .eco{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .dom{display:flex;flex-direction:column;overflow:hidden;transition:border-color .15s}
@@ -397,14 +398,13 @@ details.step summary .s{margin-left:auto;font-size:.74rem;color:var(--muted);fon
 .mode i{color:var(--brand);font-weight:400}
 .local{background:var(--brand-soft)}
 .ficha{display:grid;grid-template-columns:300px repeat(2,minmax(0,1fr));gap:12px;grid-template-areas:"id pur pur" "id prob ag" "auto scope ag"}
-.f-id{grid-area:id}.f-auto{grid-area:auto}.f-pur{grid-area:pur}.f-prob{grid-area:prob}.f-scope{grid-area:scope}.f-ag{grid-area:ag}
-.f-pur{background:color-mix(in srgb,var(--brand) 7%,var(--panel))}
+.f-id{grid-area:id}.f-auto{grid-area:auto}.f-pur{grid-area:pur;background:color-mix(in srgb,var(--brand) 7%,var(--panel))}.f-prob{grid-area:prob}.f-scope{grid-area:scope}.f-ag{grid-area:ag}
 .f-pur p{color:var(--text);font-style:italic}
 .ficha4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
 dl{margin:0;display:grid;gap:2px}
 dt{font-size:.72rem;font-weight:700;color:var(--muted);margin-top:8px}
 dt:first-child{margin-top:0}
-dd{margin:0;word-break:break-word}
+dd{margin:0;overflow-wrap:anywhere}
 .atable{width:100%;border-collapse:collapse;font-size:.84rem}
 .atable th{text-align:left;font-size:.74rem;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
 .atable td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -421,7 +421,6 @@ dd{margin:0;word-break:break-word}
 .pnav{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:32px}
 .ico-inline{display:inline-flex;vertical-align:middle}
 /* Governance */
-.gov{display:block}
 .gov-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .gov-top .t{font-weight:600}
 .gov-top .btn{margin-left:auto}
@@ -464,3 +463,12 @@ dd{margin:0;word-break:break-word}
 @media (max-width:700px){.ph{grid-template-columns:1fr}.ph-actions{min-width:0}.grid2,.grid3,.ficha4,.grid4,.steps,.agentcards{grid-template-columns:1fr}.ficha{grid-template-columns:1fr;grid-template-areas:"id" "pur" "prob" "scope" "ag" "auto"}.timeline{grid-template-columns:1fr;gap:10px}.timeline::before{display:none}.atable td:first-child{white-space:normal}}
 footer{padding-block:28px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}
 footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* Accessibility helpers */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;padding:8px 14px;border-radius:var(--r-sm);background:var(--panel);color:var(--text);box-shadow:var(--shadow-up);text-decoration:none}
+.skip:focus{top:12px}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cfg-form{display:grid;gap:8px}
+.push-right{margin-left:auto}
+.mm-gov a{color:inherit;text-decoration:none}
