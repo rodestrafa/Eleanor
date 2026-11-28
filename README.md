@@ -1,0 +1,20 @@
+# Eleanor · AI applied to QS
+
+Static site for the NTT DATA Quality Services AI offering (agencies, ecosystem, STLC E2E canvas and videos). No build step and no server.
+
+- `site/index.html`: layout and logic.
+- `site/data.js`: all the content. To update the site, edit this file.
+- `site/videos/`, `site/assets/`, `site/fonts/`: media, logo, icons and fonts. Each file stays under 25 MB (Cloudflare Pages limit).
+
+## Deploy (Cloudflare Pages)
+
+Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → `rodestrafa/eleanor`.
+Project name `eleanor`, framework preset *None*, build command empty, build output directory `site`.
+Every push to `main` publishes a new version.
+
+## Access (login)
+
+The site is internal. Protect it with Cloudflare Zero Trust → Access → Applications → Add → Self-hosted:
+domain `eleanor.pages.dev` (and `*.eleanor.pages.dev` for preview deployments), policy *Allow* with the allowed emails or email domain, login method *One-time PIN*.
+
+Version: Draft v0.12 (28/11/2026), same content version as the offering web v0.12 (includes the Vulnerability Certification Agency).
