@@ -17,4 +17,4 @@ Every push to `main` publishes a new version.
 The site is internal. Protect it with Cloudflare Zero Trust → Access → Applications → Add → Self-hosted:
 domain `eleanor.pages.dev` (and `*.eleanor.pages.dev` for preview deployments), policy *Allow* with the allowed emails or email domain, login method *One-time PIN*.
 
-Version: Draft v0.12 (28/11/2026), same content version as the offering web v0.12 (includes the Vulnerability Certification Agency).
+Version: Draft v0.13 (28/11/2026): offering web v0.12 + preloaded E2E example "Vulnerability remediation and no-regression certification".

@@ -15,7 +15,7 @@ window.OFFERING = {
   meta: {
     title: "Eleanor",
     subtitle: "AI applied to QS · NTT DATA",
-    version: "Draft v0.12",
+    version: "Draft v0.13",
     updated: "28/11/2026",
     owner: "QS unit · NTT DATA",
     audience: "QS team and executive team"
@@ -722,6 +722,60 @@ Object.assign(window.OFFERING, {
           { from: "fm-a5", to: "fm-out", fs: "r", ts: "l", dir: "one" },
           { from: "fm-assets", to: "fm-a3", fs: "t", ts: "b", dir: "both" },
           { from: "fm-out", to: "fm-hitl", fs: "b", ts: "t", dir: "one" }
+        ]
+      }
+    },
+    {
+      id: "vulnerability-certification",
+      title: "Vulnerability remediation and no-regression certification",
+      approach: "Remediation + certification",
+      reference: "Reference at a banking client (anonymised): web, mobile and API fixes certified on the client's own stack",
+      summary: "Two value chains, one reliable decision: remediation removes the technical risk and certification proves the fix does not break the application. Test depth follows the risk of the change, not inertia.",
+      phases: [
+        { name: "Remediate", text: "Inventory and normalise SAST/SCA findings, analyse and prioritise by real exposure, design the treatment, fix at source through pull requests and validate the correction with a security re-scan." },
+        { name: "Assess impact", text: "Identify the fix (application, repositories, components, productive use) and estimate the risk: functional impact, complexity and criticality." },
+        { name: "Decide depth", text: "The Decision Matrix (functional impact × change complexity) recommends level 0 (no functional campaign, justified), level 1 (targeted tests) or level 2 (focused or full regression)." },
+        { name: "Certify", text: "Contrast target tests with existing coverage, close the gaps, run manual or automated tests and approve with evidence (Go / No-Go)." }
+      ],
+      agents: [
+        { name: "Impact and risk agent", text: "Diff + dependencies + business context → impact map and proposed certification level." },
+        { name: "Code to Test Plan agent", text: "Impact map + code → target plan and scenarios (journeys, API, back end, E2E, negative cases)." },
+        { name: "Coverage and gaps agent", text: "Target plan + QA catalogue → match, validity and gaps. Certification gap = required test plan − valid existing coverage." },
+        { name: "Automation agent", text: "Gaps + available framework → reviewable tests and scripts." },
+        { name: "Test data agent", text: "Scenarios + preconditions → fixtures and the data needed." }
+      ],
+      assets: ["Vulnerability record", "Change sheet (fix, PR, dependencies)", "Decision Matrix rationale", "Test plan and coverage", "Test evidence", "Certification record (Go / No-Go)"],
+      benefits: ["Certification proportional to risk", "Reuse of existing test assets", "Two closing criteria: vulnerability fixed + no functional regression", "Every fix traceable end to end", "Auditable, human-governed decisions", "Governance metrics: lead time, reuse, gaps covered, defects, traceability"],
+      closing: "The agency proposes; the application owner and QA validate; security verifies the technical closure.",
+      board: {
+        nodes: [
+          { id: "vc-in", type: "note", x: 40, y: 230, w: 210, title: "Security findings", tag: "", body: "SAST / SCA alerts\nDependencies\nCode and diffs", icons: ["shield", "github"] },
+          { id: "vc-r1", type: "stage", x: 320, y: 40, w: 250, title: "A1. Inventory and triage", tag: "", body: "Normalise, de-duplicate and prioritise by real exposure", icons: ["eye"] },
+          { id: "vc-r2", type: "stage", x: 610, y: 40, w: 250, title: "A2. Fix at source", tag: "", body: "Treatment design, pull requests, code review and CI", icons: ["githubactions"] },
+          { id: "vc-r3", type: "stage", x: 900, y: 40, w: 250, title: "A3. Validate the fix", tag: "", body: "Security re-scan: the finding disappears", icons: ["shield"] },
+          { id: "vc-a1", type: "agency", x: 320, y: 250, w: 200, title: "Impact and risk", tag: "Vulnerability Certification", body: "Impact map and proposed level", icons: ["agent", "api"] },
+          { id: "vc-a2", type: "agency", x: 545, y: 250, w: 200, title: "Code to Test Plan", tag: "Coverage", body: "Target plan and scenarios", icons: ["agent", "doc"] },
+          { id: "vc-a3", type: "agency", x: 770, y: 250, w: 200, title: "Coverage and gaps", tag: "Coverage", body: "Match, validity and gaps vs existing tests", icons: ["agent", "chart"] },
+          { id: "vc-a4", type: "agency", x: 995, y: 250, w: 200, title: "Automation", tag: "STLC Runner", body: "Reviewable tests and scripts for the gaps", icons: ["agent", "webdriverio"] },
+          { id: "vc-a5", type: "agency", x: 1220, y: 250, w: 200, title: "Test data", tag: "TDM Agency", body: "Fixtures and data for the scenarios", icons: ["agent", "database"] },
+          { id: "vc-dm", type: "rag", x: 320, y: 480, w: 650, title: "Decision Matrix", tag: "", body: "Functional impact × change complexity\nLevel 0 · no functional campaign (justified)\nLevel 1 · targeted tests\nLevel 2 · focused or full regression", icons: ["gear", "doc"] },
+          { id: "vc-hitl", type: "hitl", x: 1010, y: 480, w: 410, title: "HitL · application owner + QA", tag: "", body: "validate risk and scope → coverage and gaps → Go / No-Go\nSecurity verifies the technical closure", icons: ["person"] },
+          { id: "vc-out", type: "note", x: 1490, y: 230, w: 230, title: "Certified fix", tag: "", body: "Vulnerability fixed\nNo functional regression\nCertification record with evidence", icons: ["shield", "doc"] }
+        ],
+        edges: [
+          { from: "vc-in", to: "vc-r1", fs: "t", ts: "l", dir: "one" },
+          { from: "vc-r1", to: "vc-r2", fs: "r", ts: "l", dir: "one" },
+          { from: "vc-r2", to: "vc-r3", fs: "r", ts: "l", dir: "one" },
+          { from: "vc-r3", to: "vc-out", fs: "r", ts: "t", dir: "one" },
+          { from: "vc-in", to: "vc-a1", fs: "r", ts: "l", dir: "one" },
+          { from: "vc-a1", to: "vc-a2", fs: "r", ts: "l", dir: "one" },
+          { from: "vc-a2", to: "vc-a3", fs: "r", ts: "l", dir: "one" },
+          { from: "vc-a3", to: "vc-a4", fs: "r", ts: "l", dir: "one" },
+          { from: "vc-a4", to: "vc-a5", fs: "r", ts: "l", dir: "one" },
+          { from: "vc-a5", to: "vc-out", fs: "r", ts: "l", dir: "one" },
+          { from: "vc-a1", to: "vc-dm", fs: "b", ts: "t", dir: "both" },
+          { from: "vc-dm", to: "vc-hitl", fs: "r", ts: "l", dir: "one" },
+          { from: "vc-hitl", to: "vc-out", fs: "r", ts: "b", dir: "one" }
         ]
       }
     }
