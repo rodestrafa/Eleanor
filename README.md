@@ -6,7 +6,11 @@ Static site for the NTT DATA Quality Services AI offering (agencies, ecosystem, 
 - `site/data.js`: all the content. To update the site, edit this file.
 - `site/videos/`, `site/assets/`, `site/fonts/`: media, logo, icons and fonts. Each file stays under 25 MB (Cloudflare Pages limit).
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare)
+
+The Cloudflare project `eleanor` was created as a **Worker with static assets** (Workers Builds). `wrangler.jsonc` tells `npx wrangler deploy` to serve `./site`; leave the build command empty and the deploy command as `npx wrangler deploy`. The site is then at `https://eleanor.<your-subdomain>.workers.dev`.
+
+Alternative (Cloudflare Pages):
 
 Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → `rodestrafa/eleanor`.
 Project name `eleanor`, framework preset *None*, build command empty, build output directory `site`.
