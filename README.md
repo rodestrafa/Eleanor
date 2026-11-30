@@ -39,4 +39,4 @@ Every push to `main` publishes a new version.
 The site is internal. Protect it with Cloudflare Zero Trust → Access → Applications → Add → Self-hosted:
 domain `eleanor.pages.dev` (and `*.eleanor.pages.dev` for preview deployments), policy *Allow* with the allowed emails or email domain, login method *One-time PIN*.
 
-Version: Draft v0.14 (28/11/2026): offering web v0.12 + preloaded E2E example "Vulnerability remediation and no-regression certification" + Market trends section (headlines from the QE Market Trends 2026 deck v2.6).
+Version: Draft v0.15 (30/11/2026): offering web v0.13 + preloaded E2E example "Vulnerability remediation and no-regression certification" + Market trends section (headlines from the QE Market Trends 2026 deck v2.6).

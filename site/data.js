@@ -15,8 +15,8 @@ window.OFFERING = {
   meta: {
     title: "Eleanor",
     subtitle: "AI applied to QS · NTT DATA",
-    version: "Draft v0.14",
-    updated: "28/11/2026",
+    version: "Draft v0.15",
+    updated: "30/11/2026",
     owner: "QS unit · NTT DATA",
     audience: "QS team and executive team"
   },
@@ -276,7 +276,7 @@ window.OFFERING = {
       summary: "Calculates a risk mitigation index from test execution and the assessed risk criteria." },
     { id: "test-reliability", name: "Test Reliability", domain: "ena", status: "construccion",
       summary: "Calculates test reliability from consensus between agents and evidence for certification." },
-    { id: "quality-gates", name: "Quality Gates", domain: "ena", status: "construccion",
+    { id: "quality-gates", name: "Quality Gates", domain: "ena", status: "beta",
       summary: "AI agents that check, control by control, whether a Jira epic and its user stories meet the Quality Gates catalogue (QG01 to QG06, from Ready for Development to Release Stabilized), citing the evidence found and producing Excel and HTML dashboards. A person validates the evidence and decides whether the gate is passed.",
       detail: {
         problem: "Quality Gates are checkpoints in the lifecycle that verify agreed criteria before moving to the next phase. Reviewing them by hand, control by control, is repetitive, inconsistent between reviewers and detects risks late.",
